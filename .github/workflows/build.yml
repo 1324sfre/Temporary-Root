@@ -1,4 +1,4 @@
-name: Build APK
+name: B
 
 on:
   workflow_dispatch:          # 手动触发按钮
