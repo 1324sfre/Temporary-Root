@@ -37,6 +37,15 @@ jobs:
       - name: Build debug APKs
         run: |
           chmod +x gradlew
+          # 1) 先跑一次配置阶段，让 Gradle 自动装好 NDK 29
+          ./gradlew help --no-daemon -q
+          # 2) 项目脚本按 Windows 的 .cmd 后缀找编译器，Linux 上补同名符号链接
+          NDK_BIN="$ANDROID_HOME/ndk/29.0.13113456/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          ( cd "$NDK_BIN"
+            for f in *-clang *-clang++; do
+              if [ -f "$f" ] && [ ! -e "$f.cmd" ]; then ln -s "$f" "$f.cmd"; fi
+            done )
+          # 3) 正式构建
           ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APKs
